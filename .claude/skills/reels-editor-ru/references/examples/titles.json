@@ -1,0 +1,18 @@
+[
+ {
+  "text": "I gave an AI my calendar",
+  "start": 2.48,
+  "end": 5.40,
+  "y": 300,
+  "kind": "title",
+  "fade_ms": 200
+ },
+ {
+  "text": "Thing 1 — it cancels",
+  "start": 14.20,
+  "end": 16.90,
+  "y": 300,
+  "kind": "title",
+  "fade_ms": 200
+ }
+]

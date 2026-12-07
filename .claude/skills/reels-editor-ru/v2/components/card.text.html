@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script>window.EV = {{EV_JSON}};</script>
+<style>
+@font-face{font-family:"Montserrat Bold Italic";src:url("{{FONTS_DIR}}/Montserrat-BoldItalic.ttf")}
+@font-face{font-family:"Montserrat Medium";src:url("{{FONTS_DIR}}/Montserrat-Medium.ttf")}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#card{position:absolute;box-sizing:border-box;border-radius:28px;padding:48px 56px;display:flex;align-items:center;justify-content:center;
+  text-align:center;font-family:"Montserrat Bold Italic";font-style:italic;font-weight:700;color:#fff;line-height:1.12;
+  text-shadow:0 4px 18px rgba(0,0,0,.45);box-shadow:0 20px 60px rgba(0,0,0,.35);will-change:transform,opacity}
+@keyframes slide-left {from{transform:translateX(1200px)}to{transform:none}}
+@keyframes slide-right{from{transform:translateX(-1200px)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.06)}100%{transform:none}}
+@keyframes none{from{opacity:1}to{opacity:1}}
+@keyframes exit{from{opacity:1}to{opacity:0}}
+</style></head><body>
+<div id="card"></div>
+<script src="{{RUNTIME}}"></script>
+<script>
+(() => {
+  const p = EV.props, fps = EV.fps, dur_ms = EV.frames / fps * 1000;
+  const el = document.getElementById('card');
+  const [x, y, w, h] = p.box;
+  Object.assign(el.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px',
+    background: `rgba(20,20,24,${p.opacity ?? 0.62})`, fontSize: (p.font_px ?? 72) + 'px', textAlign: p.align ?? 'center',
+    filter: p.blur_px ? `blur(${p.blur_px}px)` : 'none'});
+  el.textContent = p.text;
+  const reveal = EV.reveal_ms ?? 300, motion = p.motion ?? 'slide-left';
+  const anims = [`${motion} ${reveal}ms cubic-bezier(.2,.8,.2,1) 0ms both`];
+  if (p.exit_ms) anims.push(`exit ${p.exit_ms}ms ease-in ${Math.max(0, dur_ms - p.exit_ms)}ms both`);
+  el.style.animation = anims.join(',');
+})();
+</script></body></html>

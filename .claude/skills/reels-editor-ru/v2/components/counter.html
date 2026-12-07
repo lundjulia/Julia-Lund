@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script>window.EV = {{EV_JSON}};</script>
+<style>
+@font-face{font-family:"Montserrat Bold Italic";src:url("{{FONTS_DIR}}/Montserrat-BoldItalic.ttf")}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#c{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Montserrat Bold Italic";font-style:italic;font-weight:700;color:#1a1a1a}
+#n{background:#f5b400;border-radius:999px;padding:.1em .5em;white-space:nowrap;box-shadow:0 .15em .5em rgba(0,0,0,.3);animation:pop 350ms cubic-bezier(.2,.8,.2,1) both}
+#u{color:#fff;font-size:.3em;margin-top:.3em;text-shadow:0 2px 8px rgba(0,0,0,.6);animation:fade 250ms 200ms both}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes exit{from{opacity:1}to{opacity:0}}
+</style></head><body><div id="c"><div id="n"></div><div id="u"></div></div>
+<script src="{{RUNTIME}}"></script>
+<script>
+(() => {
+  const p = EV.props, fps = EV.fps, dur_ms = EV.frames / fps * 1000, c = document.getElementById('c'), n = document.getElementById('n');
+  const [x, y, w, h] = p.box; Object.assign(c.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', fontSize: (p.font_px ?? 120) + 'px'});
+  document.getElementById('u').textContent = p.unit ?? '';
+  if (p.exit_ms) c.style.animation = `exit ${p.exit_ms}ms ease-in ${Math.max(0, dur_ms - p.exit_ms)}ms both`;
+  const dec = (String(p.display).split('.')[1] || '').replace(/\D/g, '').length, cd = (p.count_ms ?? 900) / 1000;
+  window.onFrame = (k, t) => { const u = Math.min(1, t / cd), e = 1 - Math.pow(1 - u, 3), v = p.from + (p.to - p.from) * e;
+    n.textContent = String(p.display).replace(/-?\d[\d,]*\.?\d*/, v.toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g, ',')); };
+})();
+</script></body></html>

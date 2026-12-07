@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script>window.EV = {{EV_JSON}};</script>
+<style>html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#p{position:absolute;background:transparent;box-shadow:0 24px 60px rgba(0,0,0,.38),0 4px 12px rgba(0,0,0,.25);animation:fade 220ms ease-out both}
+@keyframes fade{from{opacity:0}to{opacity:1}} @keyframes exit{from{opacity:1}to{opacity:0}}
+</style></head><body><div id="p"></div><script src="{{RUNTIME}}"></script>
+<script>(()=>{const p=EV.props,[x,y,w,h]=p.box,el=document.getElementById('p');Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',borderRadius:(p.radius??0)+'px'});
+const d=EV.frames/EV.fps*1000;if(p.exit_ms)el.style.animation+=`,exit ${p.exit_ms}ms ease-in ${Math.max(0,d-p.exit_ms)}ms both`;})();</script></body></html>

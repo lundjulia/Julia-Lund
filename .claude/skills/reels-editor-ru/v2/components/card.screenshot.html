@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script>window.EV = {{EV_JSON}};</script>
+<style>
+@font-face{font-family:"Montserrat Bold Italic";src:url("{{FONTS_DIR}}/Montserrat-BoldItalic.ttf")}
+@font-face{font-family:"Montserrat Medium";src:url("{{FONTS_DIR}}/Montserrat-Medium.ttf")}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#box{position:absolute;overflow:hidden;background:#f3f1ec}
+#area{position:absolute;overflow:hidden}
+#layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#clip{position:absolute;overflow:hidden}
+#layer img{position:absolute;left:0;top:0;display:block}
+.an{position:absolute;font-family:"Montserrat Bold Italic";font-weight:700;font-style:italic;color:#1a1a1a;opacity:0;animation-fill-mode:both}
+.pill{background:#f5b400;border-radius:999px;padding:.18em .6em;white-space:nowrap;box-shadow:0 .15em .5em rgba(0,0,0,.25);transform-origin:50% 50%}
+.circle{border:.1em solid #f5b400;border-radius:50%;box-sizing:border-box;transform-origin:50% 50%}
+.dot{background:#f5b400;border-radius:50%;box-shadow:0 0 0 .12em rgba(245,180,0,.35);transform-origin:50% 50%}
+.hl{background:rgba(245,180,0,.9);mix-blend-mode:multiply;transform-origin:0 50%}
+.line{background:repeating-linear-gradient(90deg,#f5b400 0 .5em,transparent .5em 1em);transform-origin:0 50%}
+.vline{background:repeating-linear-gradient(180deg,#f5b400 0 .5em,transparent .5em 1em);transform-origin:50% 0}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes grow{from{opacity:1;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes growy{from{opacity:1;transform:scaleY(0)}to{opacity:1;transform:scaleY(1)}}
+@keyframes wipe{from{opacity:1;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes slide-left{from{transform:translateX(1200px)}to{transform:none}}
+@keyframes slide-right{from{transform:translateX(-1200px)}to{transform:none}}
+@keyframes slide-down{from{transform:translateY(-100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes none{from{opacity:1}to{opacity:1}}
+@keyframes exit{from{opacity:1}to{opacity:0}}
+</style></head><body>
+<div id="box"><div id="area"><div id="layer"><img id="img"></div></div></div>
+<script src="{{RUNTIME}}"></script>
+<script>
+(() => {
+  const p = EV.props, fps = EV.fps, dur_ms = EV.frames / fps * 1000;
+  const box = document.getElementById('box'), area = document.getElementById('area'), layer = document.getElementById('layer'), img = document.getElementById('img');
+  const [bx, by, bw0, bh0] = p.box; const iw = p.image_size[0], ih = p.image_size[1];
+  Object.assign(box.style, {left: bx + 'px', top: by + 'px', width: bw0 + 'px', height: bh0 + 'px', background: p.bg ?? '#f3f1ec',
+    borderRadius: (p.radius ?? 0) + 'px', boxShadow: p.shadow ? '0 24px 60px rgba(0,0,0,.38), 0 4px 12px rgba(0,0,0,.25)' : 'none'});
+  const ins = p.inset ?? [0, 0, 0, 0];                       // [top, right, bottom, left]: content area inside the box (e.g. keep the
+  const bw = bw0 - ins[1] - ins[3], bh = bh0 - ins[0] - ins[2];  // bottom 220 px free where the head overlaps a BEHIND card)
+  Object.assign(area.style, {left: ins[3] + 'px', top: ins[0] + 'px', width: bw + 'px', height: bh + 'px'});
+  img.src = p.file; img.width = iw; img.height = ih;
+  Object.assign(layer.style, {width: iw + 'px', height: ih + 'px'});   // clip-path insets are relative to the layer's box
+  // the image is clipped to the focus region (nothing outside it ever shows, e.g. a page's ad strip above the headline)
+  const f0 = (p.focus ?? [0, 0, iw, ih]).slice(); f0[2] = Math.min(f0[2], iw - f0[0]); f0[3] = Math.min(f0[3], ih - f0[1]);
+  layer.style.clipPath = `inset(${f0[1]}px ${iw - f0[0] - f0[2]}px ${ih - f0[1] - f0[3]}px ${f0[0]}px)`;
+  // focus region [x,y,w,h] in image px, fitted into the area (contain or cover); zoom keyframes animate between regions
+  const fit = (f) => { const s = (p.fit === 'cover' ? Math.max : Math.min)(bw / f[2], bh / f[3]);
+    return {s, tx: bw / 2 - (f[0] + f[2] / 2) * s, ty: bh / 2 - (f[1] + f[3] / 2) * s}; };
+  const T = (m) => `translate(${m.tx}px,${m.ty}px) scale(${m.s})`;
+  const start = fit(p.focus ?? [0, 0, iw, ih]);
+  layer.style.transform = T(start);
+  for (const z of (p.zoom ?? [])) {                       // {t_ms, focus:[x,y,w,h], dur_ms}; the clip widens to the zoom target
+    const to = fit(z.focus);
+    if (!p.clip_zoom) layer.style.clipPath = 'none';
+    layer.animate([{transform: layer.style.transform}, {transform: T(to)}], {duration: z.dur_ms ?? 600, delay: z.t_ms, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards'});
+    layer.style.transform = T(to);                        // chain: the next zoom starts from here (animations run in order)
+  }
+  layer.style.transform = T(start);
+  const counters = [];
+  for (const a of (p.annotations ?? [])) {                // coordinates in IMAGE px, so they move with the zoom
+    const el = document.createElement('div'); el.className = 'an ' + a.type.replace('hline', 'line').replace('highlight', 'hl'); layer.appendChild(el);
+    const fs = a.font_px ?? 34; el.style.fontSize = fs + 'px';
+    const t = a.t_ms ?? 0, d = a.dur_ms ?? 350;
+    if (a.type === 'callout' || a.type === 'badge') { el.classList.add('pill'); el.textContent = a.text;
+      el.style.left = a.x + 'px'; el.style.top = a.y + 'px'; el.style.transform = `translate(${a.anchor === 'right' ? '-100%' : a.anchor === 'center' ? '-50%' : '0'},-50%)`;
+      el.style.animation = `pop ${d}ms cubic-bezier(.2,.8,.2,1) ${t}ms both`;
+      if (a.type === 'badge' && a.count_from != null) counters.push({el, a}); }
+    else if (a.type === 'circle') { const r = a.r ?? 24; Object.assign(el.style, {left: (a.x - r) + 'px', top: (a.y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', animation: `pop ${d}ms ease-out ${t}ms both`}); }
+    else if (a.type === 'dot') { const r = a.r ?? 10; Object.assign(el.style, {left: (a.x - r) + 'px', top: (a.y - r) + 'px', width: 2 * r + 'px', height: 2 * r + 'px', animation: `pop ${d}ms ease-out ${t}ms both`}); }
+    else if (a.type === 'hline') { Object.assign(el.style, {left: a.x1 + 'px', top: (a.y - (a.w ?? 3) / 2) + 'px', width: (a.x2 - a.x1) + 'px', height: (a.w ?? 3) + 'px', animation: `grow ${d}ms ease-out ${t}ms both`}); }
+    else if (a.type === 'vline') { Object.assign(el.style, {left: (a.x - (a.w ?? 3) / 2) + 'px', top: a.y1 + 'px', width: (a.w ?? 3) + 'px', height: (a.y2 - a.y1) + 'px', animation: `growy ${d}ms ease-out ${t}ms both`}); }
+    else if (a.type === 'highlight') { Object.assign(el.style, {left: a.x + 'px', top: a.y + 'px', width: a.w + 'px', height: a.h + 'px', animation: `wipe ${d}ms ease-out ${t}ms both`}); }
+  }
+  const motion = p.motion ?? 'slide-down', reveal = EV.reveal_ms ?? 300;
+  const anims = [`${motion} ${reveal}ms cubic-bezier(.2,.8,.2,1) 0ms both`];
+  if (p.exit_ms) anims.push(`exit ${p.exit_ms}ms ease-in ${Math.max(0, dur_ms - p.exit_ms)}ms both`);
+  box.style.animation = anims.join(',');
+  // count-up badges: the value is a function of the frame clock (never a timer)
+  const num = (s) => parseFloat(String(s).replace(/[^\d.\-]/g, ''));
+  window.onFrame = (k, t) => { for (const {el, a} of counters) {
+    const t0 = (a.t_ms ?? 0) / 1000, cd = (a.count_ms ?? 1200) / 1000, u = Math.min(1, Math.max(0, (t - t0) / cd)), e = 1 - Math.pow(1 - u, 3);
+    const v = num(a.count_from) + (num(a.text) - num(a.count_from)) * e;
+    const dec = (String(a.text).split('.')[1] || '').replace(/\D/g, '').length;
+    el.textContent = String(a.text).replace(/-?\d[\d,]*\.?\d*/, v.toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g, ',')); } };
+})();
+</script></body></html>
