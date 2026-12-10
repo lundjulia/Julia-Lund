@@ -1,5 +1,7 @@
 {
  "_how": "Copy this to the project folder as preferences.json and fill it in, or let the skill ask you (first run) and write it for you. The values below are the tested defaults; the <angle brackets> are the ones with no sensible default.",
+ "style": "01-krupnye-subtitry",
+ "_style": "the folder name in styles/ this project uses. The look fields below are copied from that style's style.json and override it only where you change them here.",
  "owner": "<your name or channel, used in reports only>",
  "channel_url": "<https://www.youtube.com/@yourchannel/videos — for showing a past guest's interview; leave empty if you have no channel>",
  "broll_folder": "<path or cloud folder holding your own clips; leave empty to work without B-roll>",
@@ -33,5 +35,7 @@
  "deliverable": "one MP4, no cover image",
  "_caption_language": "auto lets the transcriber detect it; or set a code: en, ru, de, es, fr, it, pt, nl, pl, uk, tr ... (scripts/lang.py has the list). The bundled fonts cover Latin and Cyrillic; other scripts need a font you add.",
  "ui_language": "ru",
- "_ui_language": "the language of the conversation and of the documents the owner reads (cut table, storyboard, report): en or ru. Nothing to do with caption_language, which is the language spoken in the video."
+ "_ui_language": "the language of the conversation and of the documents the owner reads (cut table, storyboard, report): en or ru. Nothing to do with caption_language, which is the language spoken in the video.",
+ "behind_speaker": true,
+ "_behind_speaker": "big key words (2-3, >= 170 px) go behind the speaker: head and shoulders in front of the letters (Apple Vision person matte, macOS only)."
 }

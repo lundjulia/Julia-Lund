@@ -2,6 +2,13 @@
 
 These are the settings this skill was tested with. Rulings that came from the owner of the footage during the test edits are marked **[tested]** with their date. Everything here can be overruled: when the owner of a video rules otherwise, write their ruling in its place and keep the date.
 
+**Look versus quality (2026-12-10).** The values for the look and the length (caption font, size, height, words per card,
+highlight colour, title and key-card look, text behind the speaker, B-roll share, 90 s, no music) are the defaults of
+style 01 (`styles/01-krupnye-subtitry/`). The style the owner picks in `styles/` overrides them, and **[tested]** next to
+them means "tested", not "mandatory". The quality rules hold for every style: text never on the face, text inside the
+safe zone, graphics never outlast their phrase, captions spell-checked and one line where the style says one, the
+storyboard gate, originals never touched, the QC gates.
+
 ## 1. What to cut
 - **Retakes [tested]:** when the speaker restates the same thing in different words, keep the LAST version. When the speaker repeats the same idea verbatim, keep one.
 - **False starts, abandoned sentences, hallucinated words** (text Whisper invents inside silence): cut.

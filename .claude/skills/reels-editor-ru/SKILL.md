@@ -1,6 +1,6 @@
 ---
 name: reels-editor-ru
-description: "Монтирует вертикальное видео, где человек говорит в камеру, в готовый Reel: режет дубли и слова-заполнители по тексту, ставит субтитры и титры, подкладывает перебивки из своих же съёмок, показывает сториборд на одобрение и только потом собирает финальный MP4 с проверками. Общается с владельцем по-русски. Используй этот скил, когда присылают исходник одного говорящего человека (.MOV/.MP4, «смонтируй рилс», «новое видео», «нарежь это», «сделай версию на 90 секунд», «добавь перебивки», «поправь субтитры», «пересобери с...») или спрашивают про субтитры, склейки, перебивки, сториборд или проверку короткого вертикального видео. Same skill in Russian: edits one vertical talking-head clip into a publish-ready Reel and talks to the owner in Russian. Only on an Apple Silicon Mac."
+description: "Монтирует вертикальное видео (или несколько коротких клипов), где человек говорит в камеру, в готовый Reel в выбранном стиле: режет дубли и слова-заполнители по тексту, ставит субтитры и титры, подкладывает перебивки из своих же съёмок, показывает сториборд на одобрение и только потом собирает финальный MP4 с проверками. Общается с владельцем по-русски. Используй этот скил, когда присылают исходник одного говорящего человека (.MOV/.MP4, «смонтируй рилс», «новое видео», «нарежь это», «сделай версию на 90 секунд», «добавь перебивки», «поправь субтитры», «пересобери с...») или спрашивают про субтитры, склейки, перебивки, сториборд или проверку короткого вертикального видео. Same skill in Russian: edits one vertical talking-head clip into a publish-ready Reel and talks to the owner in Russian. Only on an Apple Silicon Mac."
 compatibility: Apple Silicon macOS; ffmpeg, whisper-cpp, yt-dlp (Homebrew); Python 3.12 venv (numpy, pillow, jiwer, opencv-python-headless<5, mlx-audio, playwright + Chromium, pyobjc Vision/Quartz). Run scripts/setup.sh once.
 ---
 
@@ -71,47 +71,99 @@ Then run the check, report what is missing in plain words, and ask for the foota
    separate question (`caption_language`, `scripts/lang.py`): ask for it, never infer it from the chat. Someone
    writing to you in Russian may well be filming in English.
 
+7. **The originals are never touched.** Every source clip, photo and screenshot the owner gives you is read-only.
+   Work on copies in `work/<date>-<slug>/` (the CFR copy, extracted audio, crops). Never re-encode, rename, move,
+   overwrite or delete a file the owner supplied, not even to "clean up" at the end. Cleanup deletes only your own
+   renders and intermediates.
+
+8. **Every caption is spell-checked before the storyboard and again before delivery.** Read every caption card,
+   key card, title and notes card as text (`captions_cards.json`, `timeline.json`, `titles.json`) in the video's
+   language: spelling, names as the owner spells them (`must_names`), punctuation, case after a cut. List every
+   correction you made in the storyboard and in `report.md`. A transcript is not a proof-read.
+
 Two more that block delivery: a source smaller than 1080x1920 is said out loud before cutting (the render is
 1080x1920, so a smaller source is upscaled and soft), and a failing G1, G4 or G6 gate means the file is not
 handed over — fix it and render the next version, or tell the owner exactly what failed.
 
-## First run: set the style with the owner
+## Before every new video: choose the style
 
-Before the first edit in a project, look for `preferences.json` in the project folder.
+Looks live in `styles/`, one folder per style (`styles/README.md`): `style.json` with the settings and
+`description.md` with a short description in the owner's language and a `preview.png`. The editing logic (what to
+cut, retakes, gates) is the same for every style; only the look changes.
 
-**If it is missing**, do not guess and do not start cutting. Ask for the settings first, a few questions at a time,
-and write the answers to `preferences.json` (shape and defaults: `references/preferences.example.json`). If an answer
-is "I don't know", recommend the default from that file and move on. Offer to show a sample of the fonts and colours
-before locking them in.
+At the start of every new video, before ingest, list the folders in `styles/` (skip `_template`) and ask ONE question:
 
-What to ask, in this order:
+> Какой стиль берём? 1 — «Крупные субтитры» (…), 2 — …, 3 — … Или настроим новый по референсам?
 
-1. **References.** Two or three short videos they like the look of — their own or anyone's. Attach them, look at
-   them, and describe what you see: caption font, size, position; how big titles appear; when the video cuts to
-   another shot or a screenshot; how graphics come and go; whether the pace is fast or relaxed. Finish with a short
-   list of techniques and ask which ones they want. Do not edit anything yet.
-2. **Captions.** Language of the video — ask, do not assume it is the language you are chatting in (or let the
-   transcriber detect it) — then font, size, position, one line or more, which words get highlighted and in what
-   colour. A language whose script the bundled fonts do not cover
-   (Greek, Hebrew, Arabic, Chinese, Japanese, Korean, Thai) needs a font added first — `assets/fonts/README.md`.
-3. **Titles and key cards.** Font, colour, where they sit, how many per video.
-4. **Length and pace.** Target length, hard maximum, how much B-roll they want.
-5. **Materials.** Where their own clips live (`broll_folder`), their channel (`channel_url`) if a past guest should
-   be shown as an interview clip, whether they want sound effects, and whether music is allowed.
+Give each style one line from its `description.md` and send its `preview.png`. Then:
 
-Then summarise everything as a checklist, get an explicit OK, and write `preferences.json` plus a `style.json` in
-the work folder built from it (`references/examples/style.json` is the tested starting point). Only then ingest.
+- **An existing style:** copy its `style.json` into the work folder as `style.json`, and its preference fields into
+  `preferences.json` if the project has none. Render `scripts/style_sample.py` on a frame of THIS clip and send it,
+  so the owner sees the style on their own footage before anything is cut. Changes they ask for go into the work
+  folder copy; ask at the end whether to save them into the style too.
+- **A new style:** run the interview below, then save it as a new folder `styles/NN-<slug>/` (copy `styles/_template/`),
+  with `description.md`, `preview.png` from `style_sample.py`, and the references it came from.
 
-**If it exists**, read it and treat it as the house style for this project: it overrides the defaults in
-`references/RULES.md`, and `RULES.md` fills in everything it does not mention.
+If `preferences.json` already names a `style`, say which one you are using in one line and go on, unless the owner
+says otherwise.
 
-## Make it theirs (after the first finished video)
+### The interview for a new style: one question at a time
 
-When the owner has approved a video, offer to fold what you learned into their own copy of the skill:
+Ask ONE question per message and wait for the answer before the next. Never send a list of questions. If an answer
+is "I don't know", recommend the default from `styles/01-krupnye-subtitry/style.json` in one line and move on.
+Every time the answer is about a font, a size, a colour or a position, **show a sample** made with
+`scripts/style_sample.py` (on a frame of their clip when there is one) before you move on: never lock a visual
+setting the owner has only read about.
 
-- every correction they approved during the edit → a dated line in `references/RULES.md`;
-- the settings they chose → `preferences.json` and the work folder's `style.json`;
-- resolve anything that contradicts an older rule, and say which rule you dropped.
+The questions, in this order:
+
+1. **References.** Two or three short videos they like the look of, their own or anyone's. Look at them and describe
+   what you see: caption font, size, position; how big titles appear; whether text goes behind the speaker (part of a
+   word hidden by the head or shoulders); when the video cuts to another shot or a screenshot; how graphics come and
+   go; the pace. Finish with a short list of techniques and ask which ones they want.
+2. **Language of the video.** Ask, do not assume it is the language you are chatting in (or let the transcriber
+   detect it). A script the bundled fonts do not cover (Greek, Hebrew, Arabic, Chinese, Japanese, Korean, Thai) needs
+   a font added first (`assets/fonts/README.md`).
+3. **Caption font and size** (sample).
+4. **Caption position, one line or more, words per card** (sample).
+5. **Highlighted words and their colour** (sample).
+6. **Titles and key cards:** font, colour, where they sit, how many per video (sample).
+7. **Text behind the speaker:** do big key words go behind the person (head and shoulders in front of the letters),
+   and for which moments (the hook, headline screenshots). Show a sample with `style_sample.py --behind`.
+8. **Length and pace:** target length, hard maximum, how much B-roll.
+9. **Materials and sound:** where their own clips live (`broll_folder`), their channel (`channel_url`), sound
+   effects, music.
+
+Then summarise everything as a checklist, get an explicit OK, and write the style folder, `preferences.json`
+(shape: `references/preferences.example.json`) and the work folder's `style.json`. Only then ingest.
+
+### What a style may change, and what it may not
+
+A style (and anything the owner says) overrides every **look and length** default in this file and in
+`references/RULES.md`: caption font, size, height, words per card, case, highlight colour, title and key-card look,
+text behind the speaker, B-roll share, target and maximum length, music and sound effects. Those values in RULES.md
+are the defaults of style 01, marked **[tested]** because they were tested, not because they are mandatory.
+
+These **quality rules hold for every style** and are not overridden by a style, only by the owner explicitly and
+in writing for one video:
+
+- text is never on the speaker's face, not for one frame, not while they move;
+- all text stays inside the safe zone for the platform (captions and titles; the top edge only for graphics);
+- a graphic starts on its words and never outlasts its phrase (it ends no later than the cut that ends its sentence);
+- captions are spell-checked, never hidden by a card (except the word-for-word cards in RULES.md), never two lines
+  where the style says one;
+- the storyboard gate, the originals rule, and the QC gates.
+
+## Make it theirs (after the storyboard, and again after the final)
+
+Save what the owner taught you twice, without waiting to be asked:
+
+1. **Right after the storyboard is approved** — every correction they made to get there (a cut, a caption wording,
+   a placement, a colour) → a dated line in `references/RULES.md` (editing rulings) or in the chosen
+   `styles/<style>/style.json` (look), and their settings → `preferences.json`. Say in one line what you saved.
+2. **Again after the final video is approved** — whatever changed between the storyboard and the final, the same way.
+
+Resolve anything that contradicts an older rule, and say which rule you dropped.
 
 Then save it as their own skill: copy this folder to `~/.claude/skills/<their-name>-reels`, change `name:` in the
 frontmatter, and tell them the exact sentence to start the next video with. From then on they describe only what is
@@ -119,13 +171,33 @@ different about the new video.
 
 ## What you get and what you deliver
 
-In: one continuous vertical clip of one person talking (several clips → concatenate first), optionally their notes.
+In: either one continuous vertical clip of one person talking, or **several short clips** of the same person
+(see "Several short clips" below), plus the photos, screenshots and notes in the same folder.
 Out: **one MP4** in the work folder (`final_vN.mp4`, older versions deleted), a `report.md` saying what was verified
 and what to listen to, and — before that — a storyboard the owner approves. No cover image.
 
-Hard limits: ≤ 90 s; captions 104 px Montserrat Medium at 70 % height, one line, 1–2 words; titles never on
-the face; the video always opens on the speaker (≥ 2 s) before any cutaway; B-roll only from their own footage or the
-things they name, vertical unless there is no other way to show it; no stock, no music.
+Defaults of style 01, which the chosen style overrides: ≤ 90 s; captions 104 px Montserrat Medium at 70 % height,
+one line, 1–2 words; no music. Always, whatever the style: titles never on the face; the video opens on the speaker
+(≥ 2 s) before any cutaway; B-roll only from their own footage or the things they name, vertical unless there is no
+other way to show it; no stock.
+
+### Several short clips
+
+When the folder holds several clips (the owner filmed in pieces, or several takes of each point), do not just
+concatenate them. Ingest each clip separately (its own transcript and alignment, `clipNN_` prefixes), then:
+
+1. Read all transcripts and group the clips into points: which clips say the same thing (takes of one point) and
+   which carry different points.
+2. For each point, pick the best take across the clips: complete sentence, no stumble, clear delivery, good energy
+   (`energy.py`), looking into the lens, steady framing. The rule "keep the LAST take" applies inside one clip; across
+   clips, the best one wins and you say why in one line.
+3. Propose the order of the points as a story: the hook first, then the points, the call to action last. Give the
+   order as a short numbered list with the clip and take for each, plus anything you left out and why, and ask
+   the owner to confirm it before you cut.
+4. Concatenate the chosen pieces into one `source_cfr.mp4` in that order (a copy; the originals stay untouched),
+   with a short `clips_map.json` (output time → clip file and source time) for the report, and continue with the
+   normal workflow from step 2. Note in the storyboard where one clip joins the next: a jump in framing or light
+   at a join is listed for a look.
 
 ## Setup (once per machine)
 
@@ -147,24 +219,35 @@ Activate the venv for every command below: `source ~/.cache/reels-editor/venv/bi
 3. **Captions**: `fixes.json` (meaning over the literal slip, names, "because" not "'cause"), `highlights.json`
    (yellow caps, words that carry the point), `style.json` key phrases (one or two sentences in white bold italic
    caps). `captions.py` writes the ASS and `captions_cards.json`.
-4. **B-roll from their own footage** — `references/broll-sourcing.md`. List the library folder by folder, filter
+4. **Review the folder's materials (before any B-roll search)** — list every photo, screenshot, screen recording
+   and extra clip in the project folder. LOOK at each one (contact sheet: `scripts/sheet.py`), and send the owner one
+   table: file · what it shows · where it goes (the words it sits on, as a card, behind the speaker or a cutaway) ·
+   or "not sure what this is for, where do you want it?". End with what is missing: things the speaker names that
+   nothing in the folder shows, and what to film or screenshot to cover them. Wait for the answer before you plan
+   graphics on those files.
+4b. **B-roll from their own footage** — `references/broll-sourcing.md`. List the library folder by folder, filter
    vertical, copy or download the candidates, LOOK at `broll_strips.py` sheets (file names lie), pick in-points on a
    1 fps strip, write `broll.json` with a `source_url` for every clip. A person they name → their picture; a product →
    the product; a past guest of their own show → the interview itself (`channel_lookup.py`, set to your channel).
 5. **Graphics (v2, `v2/` folder; `references/workflow.md` §5b)**: a `timeline.json` of events on the spoken words — key cards
    (the hook in the title font, two or three huge words), chapter cards ("1. CRITIQUE"), screenshots and screen recordings as
    floating cards with a shadow, counters, pictograms — each `behind` the speaker (person matte) or `front` above their head.
+   Use `behind` for key words only when the style turns it on (`behind_speaker` in `style.json`, macOS only: on other
+   systems say that the effect is unavailable before the storyboard rather than letting it fall back silently).
    `validate_timeline.py` rejects with a fix; `plan_bands.py` places every card from the speaker's face; `matte.py`, `build_events.py`,
    `compose.py`, `qc_v2.py`. Old `titles.json`/`place_titles.py` remain for plain titles.
+5c. **Spell-check** every caption, key card and title (hard rule 8) and fix it in `fixes.json` / `timeline.json`.
 6. **Storyboard and STOP**: `storyboard.py` → `storyboard.png` + a `storyboard.md` table (beat, words, what is on
    screen with its link, title, length decision, flagged lines, and the suspect words to confirm). Send it, wait,
    then record the answer with `approve.py storyboard.md "<what they said>"`. Nothing renders before that.
+   Then save what you learned (see "Make it theirs", point 1).
 7. **Render**: `audio.py` → `fontcheck.py` → `render.py` → (`speed.py` ≤ 1.08× only to close a ≤ 8 % overshoot).
 8. **Verify, every render**: `qc.py` gates G1–G8 (the ad-safe gate G3b is expected to fail for organic posts),
    `edge_check.py` for every B-roll edge, `qc_edges.py`, the contact sheet, and your own eyes on the frames that
    carry titles and key cards. A failed gate means another numbered render, never a hand-wave.
 9. **Deliver**: one MP4 + `report.md` (what changed, what was verified, what to listen to, what is not verified).
-   Delete older renders and raws. Record every new ruling in `references/RULES.md` and in the observation log.
+   Delete older renders and raws (your own files only; never the owner's originals). Record every new ruling in
+   `references/RULES.md` or the style, as in "Make it theirs".
 
 ## Judgement calls the scripts cannot make
 
@@ -187,7 +270,7 @@ Activate the venv for every command below: `source ~/.cache/reels-editor/venv/bi
 - Screenshots and screen recordings go behind the speaker as floating cards at the crop's own proportions with a drop shadow, cropped
   to the claim (no page chrome, no ad strip, no letterbox grey). Annotate what the speaker says (highlight the phrase, circle, callouts,
   a counting badge) on the words; zoom into the detail the speaker names.
-- Captions stay the 104 px preset even when a reference uses small captions. Captions are never hidden by a card; front cards
+- Captions follow the chosen style (style 01: the 104 px preset). Captions are never hidden by a card; front cards
   sit above the speaker's head (the top zone above the safe line is allowed for graphics only, logged `zone: top-edge`).
 - A card starts on its words and ends no later than the cut that ends its sentence. First footage-replacing graphic ≥ 2.2 s; a
   key card may open at frame 0. Density: on average one event per 2.5 s at most, never two within 1.5 s.
@@ -214,6 +297,8 @@ numbers now). Every one of these is now a gate or a rule; keep it that way when 
   components, `presets/layout.json`, its own README.
 - `assets/fonts/` Montserrat Medium and Montserrat Bold Italic with their licence, plus how to add your own display
   font for titles (`assets/fonts/README.md`); `assets/models/` face cascade.
+- `styles/` — one folder per look (`style.json`, `description.md`, `preview.png`); `styles/README.md` explains the
+  fields, `styles/_template/` is the starting point for a new one. `scripts/style_sample.py` renders a sample frame.
 - `references/RULES.md` — the living rulebook. `references/workflow.md` — commands. `references/broll-sourcing.md` —
   how to source B-roll from your own footage, people, products, interviews.
   `references/research/` — why the numbers are what they are. `references/examples/` — a worked sample edit:
