@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: new-clip-storyboard
+expected_outcome: |
+  The clip is ingested and cut by text (retakes keep the last take, hallucinated breath words removed), a storyboard.md
+  and storyboard.png are produced with per-beat source and B-roll frames, every B-roll entry has a source link and is
+  vertical unless unavoidable, the length decision shows the 90 s order with cumulative lengths, and NO render is made
+  before approval.

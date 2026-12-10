@@ -1,0 +1,56 @@
+{
+ "_doc": "v2 layout constants. Pixel values for 1080x1920. caption_band = the 104 px caption line at 70 % height (RULES \u00a73). safe_zone from style.json (IG Reels UI: right 192 px, top 288 px, bottom from 1420 px).",
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "safe_zone": {
+  "x_min": 120,
+  "x_max": 888,
+  "y_min": 288,
+  "y_max": 1420
+ },
+ "caption_band": [
+  1270,
+  1420
+ ],
+ "first_event_min_f": 66,
+ "alpha_budget_frames": 1800,
+ "max_event_s": 5.0,
+ "key_card_min_gap_s": 2.0,
+ "key_card_reveal_min_s": 1.0,
+ "face_margin": {
+  "top": 120,
+  "bottom": 100,
+  "side": 60
+ },
+ "tones": {
+  "explainer": {
+   "max_rate_s": 2.5,
+   "min_gap_s": 1.5,
+   "components": "all"
+  },
+  "personal": {
+   "max_rate_s": 6.0,
+   "min_gap_s": 4.0,
+   "components": [
+    "card.screenshot",
+    "name.card",
+    "chapter",
+    "card.text"
+   ]
+  }
+ },
+ "licences": [
+  "own-archive",
+  "supplied-by-owner",
+  "own-interview",
+  "wikimedia-commons",
+  "press-kit",
+  "screenshot-fair-use",
+  "cc-by",
+  "public-domain"
+ ],
+ "_first_event_rule": "applies to events with a layout band (top-third) that hides footage; FRONT/TOP cards over the speaker may start at frame 0",
+ "max_event_s_animated": 8.0,
+ "_density_rule": "max_rate_s = average ceiling (events <= duration / max_rate_s + 1); min_gap_s = minimum spacing between event starts (a key card and a band 1.9 s apart is the tightest tested pair)"
+}

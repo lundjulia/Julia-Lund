@@ -1,0 +1,33 @@
+{
+ "_sample": "A worked example on a sample clip (one person talking to camera about giving their calendar to an AI assistant for a week). Copy the shape, not the content.",
+ "rules": "Retakes: last complete take wins. False starts and abandoned sentences: cut. Fillers: cut only when isolated. Never cut meaning for length without approval. Decisions reference TEXT, not run numbers. 90 s order: asides -> second CTA/hedging -> duplicate framings -> connectives.",
+ "drop_runs": [
+  {"match": "Thank you.", "reason": "Whisper hallucination on a breath (3 breath pieces: 0:18, 1:04, 1:41)"},
+  {"match": "Um...", "reason": "isolated filler"},
+  {"match": "And if you have a calendar that,", "reason": "false start of the CTA sentence (restarted twice; last complete start kept)"},
+  {"match": "So the first thing, the first thing that", "reason": "restart of 'The first thing that surprised me'; last complete start kept"},
+  {"match": "It cancelled four meetings.", "reason": "retake 1 of 2; last take kept ('It cancelled four meetings I would have kept')"},
+  {"match": "And that is kind of the whole point, I think.", "reason": "90 s rule (3): restates the payoff line"}
+ ],
+ "drop_word_spans": [
+  {"from": "I gave my calendar", "to": "calendar", "occurrence": 1, "reason": "retake 1 of 2 of the opening line; last take kept"},
+  {"from": "So I was like,", "to": "do that.", "occurrence": 1, "reason": "90 s rule (2): hedging before the second thought"}
+ ],
+ "drop_words": [
+  {"text": "like,", "occurrence": 2, "reason": "filler at a sentence start"},
+  {"text": "like,", "occurrence": 4, "reason": "filler ('to like, protect the morning')"},
+  {"text": "it's just,", "occurrence": 1, "reason": "said twice ('it's just, it's just strange')"},
+  {"text": "week.", "occurrence": 3, "reason": "phantom word: the aligner gives it zero length; the audio says 'five days' (re-transcribed on its own)"}
+ ],
+ "keep_notes": [
+  {"at": "0:21", "note": "'five days': the whole-clip transcript heard 'a week', the isolated re-transcription hears 'five days'. Caption reads 'five days'."},
+  {"at": "1:12", "note": "the deep-work line has two takes; the LAST is kept per the retake rule. Swap = one line in decisions.json."},
+  {"at": "0:46", "note": "the joke about the 8 a.m. meeting is kept as spoken; first candidate if we need to reach 90 s."}
+ ],
+ "optional_cuts_to_reach_90s": [
+  {"text": "And there are three things that genuinely surprised me.", "est_s": 3.2, "loss": "medium: framing line (a title card can carry it)"},
+  {"text": "because I had assumed it would just move things around, not delete them.", "est_s": 5.1, "loss": "medium: the reason the result was a surprise"},
+  {"text": "As somebody who schedules everything, I did not expect to be fine with that, but", "est_s": 5.6, "loss": "medium-high: the honest admission before the payoff"}
+ ],
+ "drop_regions": []
+}

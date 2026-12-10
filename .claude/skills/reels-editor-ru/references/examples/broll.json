@@ -1,0 +1,39 @@
+[
+ {
+  "file": "broll_dl/desk_morning_0412.mov",
+  "in": 0.5,
+  "start": 2.48,
+  "end": 5.40,
+  "fit": "full",
+  "why": "'I gave my whole calendar away' — the desk at the start of the day, vertical. Starts after 2.2 s of the speaker.",
+  "source_url": "<my clips folder / desk_morning_0412.mov>"
+ },
+ {
+  "file": "broll_dl/screen_calendar_week.mov",
+  "in": 0.0,
+  "start": 16.90,
+  "end": 19.60,
+  "fit": "full",
+  "why": "'it cancelled four meetings' — screen recording of the week view with the four cancelled blocks",
+  "source_url": "<screen recording supplied with the footage>"
+ },
+ {
+  "file": "broll_dl/walk_street_1180.mov",
+  "in": 2.0,
+  "start": 31.40,
+  "end": 33.10,
+  "fit": "full",
+  "why": "'the walk I kept skipping' — walking, vertical (Sep)",
+  "source_url": "<my clips folder / walk_street_1180.mov>",
+  "optional": true
+ },
+ {
+  "file": "broll_dl/laptop_evening_2205.mov",
+  "in": 0.0,
+  "start": 54.30,
+  "end": 56.20,
+  "fit": "full",
+  "why": "'at eight in the morning, before anything else' — working at the laptop before the day starts",
+  "source_url": "<my clips folder / laptop_evening_2205.mov>"
+ }
+]

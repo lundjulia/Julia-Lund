@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ninety-second-recut
+expected_outcome: |
+  A new plan under 90.5 s (speed-up ≤ 1.08× only to close a small overshoot), B-roll and title windows remapped to the
+  new timeline, a render that passes gates G1–G8 except the ad-safe gate, all 12 B-roll edges exact, older renders and
+  raws deleted, a report listing what was cut and what to listen to.

@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script>window.EV = {{EV_JSON}};</script>
+<style>
+@font-face{font-family:"Montserrat Bold Italic";src:url("{{FONTS_DIR}}/Montserrat-BoldItalic.ttf")}
+@font-face{font-family:"Display";src:url("{{FONTS_DIR}}/display.otf")}   /* optional: your own display font, see assets/fonts/README.md */
+#card.cursive{font-family:"Display","Montserrat Bold Italic";font-style:normal;font-weight:400;text-transform:none;line-height:1.05}
+@keyframes rise{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#card{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  font-family:"Montserrat Bold Italic";font-style:italic;font-weight:700;color:#fff;text-transform:uppercase;line-height:1.0;
+  text-shadow:0 6px 24px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.5)}
+.w{display:inline-block;white-space:pre}
+.l{display:inline-block;opacity:0;animation-fill-mode:both}
+#sub{font-size:.34em;letter-spacing:.02em;margin-top:.25em;text-transform:none;opacity:0;animation:fade 250ms ease-out both}
+@keyframes glitch{0%{opacity:0;transform:translateX(-.08em) skewX(12deg);text-shadow:-.06em 0 #0ff,.06em 0 #f0f}
+  30%{opacity:1;transform:translateX(.06em);text-shadow:.05em 0 #0ff,-.05em 0 #f0f}60%{transform:translateX(-.03em);text-shadow:-.02em 0 #0ff,.02em 0 #f0f}
+  100%{opacity:1;transform:none;text-shadow:0 6px 24px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.5)}}
+@keyframes typewriter{from{opacity:0}to{opacity:1}}
+@keyframes letter-spacing{from{opacity:0;letter-spacing:.5em;filter:blur(6px)}to{opacity:1;letter-spacing:0;filter:none}}
+@keyframes none{from{opacity:1}to{opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes exit{from{opacity:1;filter:none}to{opacity:0;filter:blur(8px)}}
+</style></head><body>
+<div id="card"></div>
+<script src="{{RUNTIME}}"></script>
+<script>
+(() => {
+  const p = EV.props, fps = EV.fps, dur_ms = EV.frames / fps * 1000, card = document.getElementById('card');
+  const [x, y, w, h] = p.box; Object.assign(card.style, {left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', fontSize: (p.font_px ?? 150) + 'px'});
+  if (p.align === 'left') Object.assign(card.style, {alignItems: 'flex-start', textAlign: 'left', justifyContent: 'flex-start'});
+  const cursive = p.font === 'display'; if (cursive) card.classList.add('cursive');   // your own display font, see assets/fonts/README.md
+  const reveal = p.reveal ?? 'glitch', step = p.step_ms ?? 60, lt = reveal === 'none' ? 1 : (p.letter_ms ?? 220);
+  const words = p.text.split(' '), colors = p.colors ?? [];
+  let i = 0; const lines = document.createElement('div');
+  words.forEach((wd, wi) => { const ws = document.createElement('span'); ws.className = 'w'; ws.style.color = colors[wi] ?? '#fff';
+    if (cursive) {   // a script face joins its letters: reveal the whole word (per-letter spans would break the joins)
+      const s = document.createElement('span'); s.className = 'l'; s.textContent = wd; s.style.animation = `rise 320ms cubic-bezier(.2,.8,.2,1) ${wi * (p.step_ms ?? 180)}ms both`; ws.appendChild(s); i += wd.length; }
+    else for (const ch of wd) { const s = document.createElement('span'); s.className = 'l'; s.textContent = ch; s.style.animation = `${reveal} ${lt}ms steps(4) ${i * step}ms both`; ws.appendChild(s); i++; }
+    lines.appendChild(ws); if (wi < words.length - 1) lines.appendChild(document.createTextNode(p.break === 'word' ? '\n' : ' ')); });
+  lines.style.whiteSpace = 'pre-wrap'; card.appendChild(lines);
+  if (p.sub) { const sub = document.createElement('div'); sub.id = 'sub'; sub.textContent = p.sub; sub.style.animationDelay = (i * step + 100) + 'ms'; card.appendChild(sub); }
+  if (p.exit_ms) card.style.animation = `exit ${p.exit_ms}ms ease-in ${Math.max(0, dur_ms - p.exit_ms)}ms both`;
+})();
+</script></body></html>

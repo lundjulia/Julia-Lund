@@ -1,0 +1,52 @@
+{
+ "_source": "The tested caption and title settings. Copy this to the work folder, then edit key_phrases and must_names per video.",
+ "caption_font": "Montserrat Medium",
+ "font_size": 104,
+ "caption_center_y": 1344,
+ "card_max_words": 2,
+ "card_gap_break": 0.35,
+ "card_min_s": 0.5,
+ "edge_width": 1.6,
+ "edge_alpha": "50",
+ "edge_blur": 1.0,
+ "shadow": 1.5,
+ "shadow_alpha": "90",
+ "highlight_color_ass": "00FFFF",
+ "cta_words": [
+  "subscribe"
+ ],
+ "title_font": "Montserrat Bold Italic",
+ "title_size": 92,
+ "title_center_y": 1150,
+ "safe_zone": {
+  "x_min": 120,
+  "x_max": 888,
+  "y_min": 288,
+  "y_max_ads": 1248,
+  "y_max_organic": 1420
+ },
+ "punch_cycle": [
+  1.0,
+  1.1,
+  1.0,
+  1.16,
+  1.0,
+  1.08
+ ],
+ "punch_top_share": 0.18,
+ "key_font": "Montserrat Bold Italic",
+ "key_phrases": [
+  "it cancelled four meetings.",
+  "you're not behind."
+ ],
+ "key_scale": 1.0,
+ "first_still_after_s": 2.2,
+ "must_names": [
+  "AI",
+  "8 a.m.",
+  "five days"
+ ],
+ "_note_2026-11-20": "caption font doubled to 104 px on request; key cards at the same size (bold italic white caps) because 1.45x of 104 px wrapped to 3 lines of 151 px and covered the face",
+ "title_font_file": "Montserrat-BoldItalic",
+ "_note_title_font": "Titles default to the bundled Montserrat Bold Italic. For your own display font see assets/fonts/README.md, then set title_font and title_font_file."
+}
